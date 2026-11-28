@@ -210,6 +210,6 @@ Then run it against a real pack and benchmark (`/bench`): same-methodology numbe
 - Docs: the plugin's `AGENTS.md`, the root table row, a one-sentence user-facing CHANGELOG line (`/release` rules),
   an app catalog entry only where a surface shows it.
 - A class-of-bug finding gets a corpus entry/invariant and a story in `docs/gotchas/` (one short story each).
-- Commit messages carry no `Co-Authored-By` or generated-by line. UI + Zig changes for one feature go in one PR.
+- UI + Zig changes for one feature go in one PR.
 - Tell the user honestly what review will look at: numerics vs the reference, memory bills, kernel contracts, claim
   narrowness, no source-scan tests, small readable diffs.
