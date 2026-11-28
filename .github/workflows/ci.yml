@@ -53,6 +53,11 @@ jobs:
       - name: Install dependencies
         run: brew bundle install --file=Brewfile
 
+      # Default security gate: lockfiles vs OSV, changed files vs Semgrep, branch
+      # commits vs gitleaks. Needs fetch-depth: 0 above for the merge base.
+      - name: Security gate
+        run: bash scripts/audit-deps.sh && bash scripts/audit-code.sh
+
       # Same key as release.yml so CI runs on main keep the cache warm for
       # release tag builds (and vice versa).
       - name: Compute mlx pin cache key
