@@ -31,7 +31,9 @@ lock_re='(^|/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yam
 # NUL-separated (-z), so git never quotes a path: a quoted one would not match the
 # names below and its lockfile would drop out of the scan in silence. The list goes
 # through a temp file because $(...) cannot hold a NUL.
-listing="$(mktemp)"; trap 'trash "$listing" 2>/dev/null || true' EXIT
+# The list is this script's own scratch: deleted, never trashed, and only the exact
+# path mktemp returned (it runs in CI too, where ~/.agents/bin/scratch-drop is absent).
+listing="$(mktemp)"; trap '[ -n "$listing" ] && [ -f "$listing" ] && rm -f -- "$listing"' EXIT
 { git ls-files -z --cached --recurse-submodules && git ls-files -z --others --exclude-standard; } >"$listing" \
   || { echo "audit-deps: could not list files from git; a scan we could not take is never a pass" >&2; exit 1; }
 manifest_re='(^|/)(package\.json|requirements[^/]*\.txt|pyproject\.toml|Pipfile|Cargo\.toml|go\.mod|Gemfile|composer\.json|setup\.py)$'
