@@ -88,6 +88,7 @@ Hermetic suites: `zig build test -Dtest-filter="format corpus"`, `-Dslow-tests -
 
 - KISS, DRY, YAGNI; simple is not easy: the elegant solution, minimal and fast code, no speculative abstractions or knobs.
 - Tests at the bottom of each source file; shell integration tests in `tests/`. Env levers only for paths with two arms worth comparing (lossy/tradeoff), never for an obvious win/fix; every one is registered in `src/env.zig` (kind, owner, since) and read through it.
+- Commit messages and PR bodies carry no `Co-Authored-By` or generated-by line.
 - Inference thread is the SOLE mlx caller (even frees) — media gen posts to `gen_queue`, never a gpu mutex. Chat runs between gen steps (`Progress.boundary`), CPU-only stages on a worker (`gen_sse.offload`), the job's peak billed to admission (`gen_reserve_bytes`; per request via `GenRequest.peak_bytes` where the request moves it: a 1536 3D cascade vs 1024).
 - Concurrent requests batch-decode on pure-attention archs, the qwen3_5 family incl. `qwen3_5_moe`/`qwen4_exp` (`configBatchesDecode`) and llama.cpp GGUFs; `--max-concurrent` sizes the submit queue, not a decode gate. A slot's verdict is a `BatchVerdict` reason (`[batched] slot serial: <reason>`, `/props` `batching`, `/v1/models` `batched_decode`, `decode_serial_total{reason}`). Slots joining mid-generation drain lazy pipeline state first.
 - A batched group past 1024 KV tokens attends PER SLOT (`perSlotBatchedAttn`: own view, no pad/stack/array mask; causal + quantized-KV kernels eligible). Below that, and on qwen4's QSA reads, the STACKED arm is capped by PADDING WASTE (`groupKeepCount`, `MAX_PAD_WASTE` 1.5, must stay < 2.0); longest slots fall to serial.
@@ -181,4 +182,4 @@ Ported kernels + vendored code are enumerated in `NOTICE` (the ONE place); `LICE
 
 All app-side rules: `app/CLAUDE.md`; stories: `docs/gotchas/app.md`. Crossovers: agent budgets derive from advertised `context_length`; the app ALWAYS emits memory-critical launch flags (`ServerOptions` defaults mirror Zig defaults — change both together); the two bundle binaries move together.
 
-- Security gate: `bash scripts/audit-deps.sh && bash scripts/audit-code.sh` (run by hand before merge; no single pre-merge script exists and the CI runners do not carry the scanners). Fix a finding first; carry one only with its reason (`osv-scanner.toml`, or a `nosemgrep` / `gitleaks:allow` comment at the line).
+- Security gate: `bash scripts/audit-deps.sh && bash scripts/audit-code.sh` (a step in the `zig` job of `.github/workflows/ci.yml`; the scanners come from the Brewfile). Fix a finding first; carry one only with its reason (`osv-scanner.toml`, or a `nosemgrep` / `gitleaks:allow` comment at the line).

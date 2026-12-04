@@ -15,3 +15,7 @@
 # `cmake -S`. Guard: tests/test_brewfile_covers_build_tools.sh.
 brew "cmake"
 brew "webp"
+# The security gate (scripts/audit-deps.sh, scripts/audit-code.sh) runs in CI.
+brew "osv-scanner"
+brew "gitleaks"
+brew "semgrep"
